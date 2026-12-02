@@ -205,3 +205,18 @@
 173|a039|Teleunion - RD
 174|a035|Teleuniverso - RD
 175|a00w|Televida RD
+176|a07c|Antena Seis
+177|a07d|Urbano TV
+178|a079|88 Stereo
+179|a07a|Conexion Positiva
+180|a07b|MCI Television
+181|a07e|TeleDanli
+182|a07f|NTSTV
+183|a07h|Salsa TV
+184|a07j|Media TV
+185|a07k|Urbano TV (Tropical Moon)
+186|a07l|Cumbia TV
+187|a07p|Somos Cultura TV
+188|a07m|Retrox TV
+189|a07n|Retrox Plus
+190|a07q|Stereo Vision de Dios
