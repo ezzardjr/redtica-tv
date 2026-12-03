@@ -516,7 +516,7 @@ class MainActivity : AppCompatActivity() {
                             ensureDiag()
                             status.visibility = View.GONE
                             ui.removeCallbacks(multicastTimeout)
-                            if (usingMulticast) multicastWorked = true
+                            if (usingMulticast) { multicastWorked = true; startMcastWatch() }
                             if (usingHls) hlsWorked = true
                         }
                         Player.STATE_ENDED -> {
@@ -539,9 +539,10 @@ class MainActivity : AppCompatActivity() {
         adapter?.current = current
         applyFormat(ch)
         ui.removeCallbacks(multicastTimeout)
-        // Por cable: multicast (no aumenta el consumo). Por WiFi: HLS con colchón de 12 s,
-        // porque el multicast por WiFi pierde paquetes y no se puede guardar colchón.
-        val mcast = if (BuildConfig.USA_MULTICAST && !multicastFailed && !forceHttp && !onWifi()) ch.mcast else null
+        ui.removeCallbacks(mcastWatch)
+        // Primero multicast (cable o WiFi: no aumenta el consumo). Si en esta red el multicast
+        // pierde paquetes o se congela, el vigilante lo marca inestable y se usa HLS con colchón de 12 s.
+        val mcast = if (BuildConfig.USA_MULTICAST && !multicastFailed && !forceHttp && !multicastInestable()) ch.mcast else null
         usingMulticast = mcast != null
         val hls = if (mcast == null && !hlsFailed && ch.id != null && ch.url.contains("/play/"))
             ch.url.substringBefore("/play/") + "/play/" + ch.id + "/index.m3u8" else null
@@ -578,6 +579,44 @@ class MainActivity : AppCompatActivity() {
         showBanner(ch)
     }
 
+    // ---- Multicast con respaldo automático ----
+    // Clave por tipo de red: si el multicast falla por WiFi, por cable se sigue intentando, y viceversa.
+    private fun redKey(): String = "mcast_malo_" + (if (onWifi()) "wifi" else "cable")
+    /** true si en esta red el multicast se marcó inestable en las últimas 6 horas. */
+    private fun multicastInestable(): Boolean =
+        System.currentTimeMillis() < prefs.getLong(redKey(), 0L)
+    private var mcastDegradado = false   // para el panel de diagnóstico
+    private val watchSamples = ArrayDeque<LongArray>()   // [tiempo ms, paquetes perdidos, congelamientos]
+    private val mcastWatch = object : Runnable {
+        override fun run() {
+            if (!usingMulticast || !multicastWorked) return
+            val now = System.currentTimeMillis()
+            watchSamples.addLast(longArrayOf(now, BigUdpDataSource.tsLost, freezes.toLong()))
+            while (watchSamples.size > 1 && now - watchSamples.first()[0] > 20_000) watchSamples.removeFirst()
+            val first = watchSamples.first()
+            val dLost = BigUdpDataSource.tsLost - first[1]
+            val dFreeze = freezes - first[2]
+            // Inestable: 40+ paquetes perdidos o 2+ congelamientos en ~20 s
+            if (dLost >= 40 || dFreeze >= 2) { degradarMulticast(); return }
+            ui.postDelayed(this, 2000)
+        }
+    }
+    private fun startMcastWatch() {
+        ui.removeCallbacks(mcastWatch)
+        watchSamples.clear()
+        // 4 s de gracia: al entrar al canal se pierden algunos paquetes normalmente
+        ui.postDelayed({ watchSamples.clear(); resetFreezeCount(); ui.post(mcastWatch) }, 4000)
+    }
+    private fun resetFreezeCount() { freezes = 0; longestFreezeMs = 0L; BigUdpDataSource.tsLost = 0 }
+    private fun degradarMulticast() {
+        ui.removeCallbacks(mcastWatch)
+        prefs.edit().putLong(redKey(), System.currentTimeMillis() + 6 * 3600_000L).apply()
+        mcastDegradado = true
+        android.widget.Toast.makeText(this, "Señal inestable: cambiando a modo estable", android.widget.Toast.LENGTH_SHORT).show()
+        usingMulticast = false
+        play(current)
+    }
+
     /** El multicast no llegó (ONU sin IPTV, red sin IGMP): se sigue por HTTP. */
     private fun fallbackToHttp() {
         ui.removeCallbacks(multicastTimeout)
@@ -596,6 +635,8 @@ class MainActivity : AppCompatActivity() {
         forceHttp = !forceHttp
         android.widget.Toast.makeText(this, "Fuente: " + (if (forceHttp) "HTTP" else "Multicast"), android.widget.Toast.LENGTH_SHORT).show()
         multicastFailed = false
+        prefs.edit().remove("mcast_malo_wifi").remove("mcast_malo_cable").apply()
+        mcastDegradado = false
         play(current)
     }
 
@@ -995,7 +1036,7 @@ class MainActivity : AppCompatActivity() {
         val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
         val buf = (p.totalBufferedDuration / 100) / 10.0
         diag?.text = buildString {
-            appendLine("Fuente: " + (if (usingMulticast) "Multicast" else if (usingHls) "HLS (colchón 12 s)" else "HTTP") + " (Izquierda cambia)")
+            appendLine("Fuente: " + (if (usingMulticast) "Multicast (con respaldo automático)" else if (usingHls) "HLS (colchón 12 s)" else "HTTP") + (if (multicastInestable()) " — multicast inestable en esta red, reintenta en 6 h" else "") + " (Izquierda cambia)")
             appendLine("Red: " + networkInfo())
             appendLine("Video: " + (f?.let { "${it.width}x${it.height} ${it.sampleMimeType?.substringAfter('/')} ${it.bitrate.takeIf { b -> b > 0 }?.let { b -> "${b / 1000} kbps" } ?: ""}" } ?: "-"))
             appendLine("App: v${BuildConfig.VERSION_NAME} | Modo túnel: no | Última tecla: $lastKeyInfo")
