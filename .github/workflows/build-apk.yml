@@ -60,14 +60,14 @@ jobs:
           git add . && git commit -qm "APK ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk
 
-      - name: Publicar APK de prueba externa (WireGuard) en la rama privada "apk-prueba"
+      - name: Publicar TODAS las versiones en la rama privada "apps" (incluye la externa con WireGuard)
         run: |
-          mkdir -p /tmp/apkp && cp salida/RedTicaTV-prueba.apk /tmp/apkp/
+          mkdir -p /tmp/apkp && cp salida/* /tmp/apkp/ && (cd /tmp/apkp && sha256sum * > SHA256SUMS.txt)
           cd /tmp/apkp
-          git init -q -b apk-prueba
+          git init -q -b apps
           git config user.name "RedTica build"; git config user.email "build@redtica.local"
-          git add . && git commit -qm "APK prueba ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk-prueba
+          git add . && git commit -qm "Apps ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apps
 
       - uses: actions/upload-artifact@v4
         with:

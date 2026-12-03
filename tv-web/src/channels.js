@@ -874,5 +874,85 @@ var REDTICA_CHANNELS = [
 "n": 175,
 "id": "a00w",
 "name": "Televida RD"
+},
+{
+"n": 176,
+"id": "a07c",
+"name": "Antena Seis"
+},
+{
+"n": 177,
+"id": "a07d",
+"name": "Urbano TV"
+},
+{
+"n": 178,
+"id": "a079",
+"name": "88 Stereo"
+},
+{
+"n": 179,
+"id": "a07a",
+"name": "Conexion Positiva"
+},
+{
+"n": 180,
+"id": "a07b",
+"name": "MCI Television"
+},
+{
+"n": 181,
+"id": "a07e",
+"name": "TeleDanli"
+},
+{
+"n": 182,
+"id": "a07f",
+"name": "NTSTV"
+},
+{
+"n": 183,
+"id": "a07h",
+"name": "Salsa TV"
+},
+{
+"n": 184,
+"id": "a07j",
+"name": "Media TV"
+},
+{
+"n": 185,
+"id": "a07k",
+"name": "Urbano TV (Tropical Moon)"
+},
+{
+"n": 186,
+"id": "a07l",
+"name": "Cumbia TV"
+},
+{
+"n": 187,
+"id": "a07p",
+"name": "Somos Cultura TV"
+},
+{
+"n": 188,
+"id": "a07m",
+"name": "Retrox TV"
+},
+{
+"n": 189,
+"id": "a07n",
+"name": "Retrox Plus"
+},
+{
+"n": 190,
+"id": "a07q",
+"name": "Stereo Vision de Dios"
+},
+{
+"n": 191,
+"id": "a07v",
+"name": "Girasol TV"
 }
 ];
