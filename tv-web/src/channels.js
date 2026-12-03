@@ -954,5 +954,20 @@ var REDTICA_CHANNELS = [
 "n": 191,
 "id": "a07v",
 "name": "Girasol TV"
+},
+{
+"n": 192,
+"id": "a07s",
+"name": "Extrema TV"
+},
+{
+"n": 193,
+"id": "a07t",
+"name": "Extrema Kids"
+},
+{
+"n": 194,
+"id": "a07u",
+"name": "Extrema Music"
 }
 ];

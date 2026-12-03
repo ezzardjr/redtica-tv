@@ -221,3 +221,6 @@
 189|a07n|Retrox Plus
 190|a07q|Stereo Vision de Dios
 191|a07v|Girasol TV
+192|a07s|Extrema TV
+193|a07t|Extrema Kids
+194|a07u|Extrema Music
