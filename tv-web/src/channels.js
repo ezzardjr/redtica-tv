@@ -891,11 +891,6 @@ var REDTICA_CHANNELS = [
 "name": "88 Stereo"
 },
 {
-"n": 179,
-"id": "a07a",
-"name": "Conexion Positiva"
-},
-{
 "n": 180,
 "id": "a07b",
 "name": "MCI Television"
@@ -936,11 +931,6 @@ var REDTICA_CHANNELS = [
 "name": "Somos Cultura TV"
 },
 {
-"n": 188,
-"id": "a07m",
-"name": "Retrox TV"
-},
-{
 "n": 189,
 "id": "a07n",
 "name": "Retrox Plus"
@@ -959,11 +949,6 @@ var REDTICA_CHANNELS = [
 "n": 192,
 "id": "a07s",
 "name": "Extrema TV"
-},
-{
-"n": 193,
-"id": "a07t",
-"name": "Extrema Kids"
 },
 {
 "n": 194,
