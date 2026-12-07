@@ -224,3 +224,6 @@
 192|a07s|Extrema TV
 193|a07t|Extrema Kids
 194|a07u|Extrema Music
+195|a07w|VM Latino
+196|a07x|TV Vintage
+197|a07y|Soy Plancha

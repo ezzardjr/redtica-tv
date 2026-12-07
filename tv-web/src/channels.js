@@ -969,5 +969,20 @@ var REDTICA_CHANNELS = [
 "n": 194,
 "id": "a07u",
 "name": "Extrema Music"
+},
+{
+"n": 195,
+"id": "a07w",
+"name": "VM Latino"
+},
+{
+"n": 196,
+"id": "a07x",
+"name": "TV Vintage"
+},
+{
+"n": 197,
+"id": "a07y",
+"name": "Soy Plancha"
 }
 ];
