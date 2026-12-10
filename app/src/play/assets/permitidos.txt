@@ -1,0 +1,32 @@
+# Canales de la versión Google Play: SOLO canales con autorización por escrito.
+# Para agregar uno: escribir su id del Astra (ver app/src/main/assets/orden.txt) y compilar.
+a066 # FUTV (Teletica, SRT oficial)
+a06x # Teleuno
+a06w # OPA
+a078 # Trivision HD
+a07b # MCI Television
+a07c # Antena Seis TV
+a07e # TeleDanli
+a07h # Salsa TV (Tropical Moon)
+a07j # Media TV (Tropical Moon)
+a07k # Urbano TV (Tropical Moon)
+a07l # Cumbia TV (Tropical Moon)
+a07p # Somos Cultura TV (Tropical Moon)
+a07v # Girasol TV
+a07w # VM Latino
+a07x # TV Vintage
+a07y # Soy Plancha
+a079 # 88 Stereo
+a07d # Urbano TV (CR)
+a07f # NTSTV
+a07n # Retrox Plus
+a07q # Stereo Vision de Dios
+a07s # Extrema TV
+a07u # Extrema Music
+# Pendientes de confirmar autorización (quitar el # al inicio cuando esté):
+# a07r # TVN Canal 14
+# a06v # SuperCable 5
+# a02d # Teletica 7
+# a04b # Repretel 4
+# a03a # Repretel 6
+# a03b # Repretel 11

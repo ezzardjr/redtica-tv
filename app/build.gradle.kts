@@ -15,6 +15,8 @@ android {
         versionName = "3.11"
         // Panel de diagnóstico siempre encendido solo en la versión "diagnostico"
         buildConfigField("boolean", "DIAG_AUTO", "false")
+        // Video de demostración cuando no hay conexión con el servidor (solo versión Play Store)
+        buildConfigField("String", "DEMO_URL", "\"\"")
     }
 
     buildFeatures {
@@ -48,6 +50,16 @@ android {
             buildConfigField("String", "PLAYLIST_URL", "\"http://10.1.1.10:8000/playlist.m3u8?ts\"")
             buildConfigField("boolean", "USA_TUNEL", "true")
             buildConfigField("boolean", "USA_MULTICAST", "false")
+        }
+        // Versión para Google Play: sin VPN, solo canales autorizados (src/play/assets/permitidos.txt)
+        // y modo demostración fuera de la red de REDTICA para la revisión de Google.
+        create("play") {
+            dimension = "modo"
+            applicationId = "cr.redtica.tv"
+            buildConfigField("String", "PLAYLIST_URL", "\"http://10.1.1.10:8000/playlist.m3u8?ts\"")
+            buildConfigField("boolean", "USA_TUNEL", "false")
+            buildConfigField("boolean", "USA_MULTICAST", "true")
+            buildConfigField("String", "DEMO_URL", "\"https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8\"")
         }
         // Versión personal de Ezzard: directo por la red de REDTICA (sin túnel) y solo canales abiertos.
         create("ezzard") {
@@ -99,4 +111,12 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
+}
+
+// La versión Play Store no usa el túnel WireGuard: se quitan sus librerías nativas
+// (además evita el requisito de páginas de 16 KB de Google Play para .so antiguos).
+androidComponents {
+    onVariants(selector().withFlavor("modo" to "play")) { variant ->
+        variant.packaging.jniLibs.excludes.add("**/libwg*.so")
+    }
 }

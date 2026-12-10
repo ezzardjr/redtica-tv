@@ -390,6 +390,10 @@ class MainActivity : AppCompatActivity() {
                     onChannels(loaded)
                 }
             } catch (e: Exception) {
+                if (BuildConfig.DEMO_URL.isNotEmpty()) {
+                    ui.post { connecting = false; startDemo() }
+                    return@Thread
+                }
                 ui.post {
                     connecting = false
                     showStatus(getString(R.string.error_conexion) + "\n" + (e.message ?: e.javaClass.simpleName))
@@ -403,7 +407,7 @@ class MainActivity : AppCompatActivity() {
     /** El handshake de WireGuard tarda un par de segundos: reintenta la lista. */
     private fun loadPlaylistWithRetry(): List<Channel> {
         var last: Exception? = null
-        repeat(8) {
+        repeat(if (BuildConfig.DEMO_URL.isNotEmpty()) 2 else 8) {
             try {
                 return M3uParser.fetch(PLAYLIST_URL)
             } catch (e: Exception) {
@@ -412,6 +416,18 @@ class MainActivity : AppCompatActivity() {
             }
         }
         throw last ?: IllegalStateException("Sin respuesta del servidor")
+    }
+
+    /** Fuera de la red de REDTICA (p. ej. revisión de Google Play): video de demostración. */
+    private fun startDemo() {
+        channels.clear()
+        channels.add(Channel(getString(R.string.demo_canal), BuildConfig.DEMO_URL, "demo").apply { num = 1 })
+        adapter = ChannelAdapter(channels) { idx -> hideList(); play(idx) }
+        list.adapter = adapter
+        current = 0
+        ensurePlayer()
+        play(0)
+        android.widget.Toast.makeText(this, getString(R.string.demo_aviso), android.widget.Toast.LENGTH_LONG).show()
     }
 
     // ---------- Canales y reproducción ----------

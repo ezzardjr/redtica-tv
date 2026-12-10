@@ -15,4 +15,6 @@
     <string name="audio_unico">Este canal tiene un solo audio</string>
     <string name="audio_sel">Audio: %1$s (%2$d de %3$d)</string>
     <string name="audio_n">Audio %1$d</string>
+    <string name="demo_canal">Demostración</string>
+    <string name="demo_aviso">RedTica TV es un servicio para clientes de REDTICA. Fuera de la red se muestra un video de demostración.</string>
 </resources>
