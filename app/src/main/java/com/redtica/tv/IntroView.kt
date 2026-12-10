@@ -51,12 +51,12 @@ class IntroView(context: Context, private val isExit: Boolean = false, private v
         })
         player.prepare()
         player.playWhenReady = true
-        // Seguridad: el video dura ~10 s; si a los 14 s no terminó, no dejar la pantalla tapada
-        postDelayed({ fadeOut(600) }, 14_000)
+        // Seguridad: si el video no arranca, no dejar la pantalla tapada
+        postDelayed({ fadeOut(600) }, 25_000)
         postDelayed(stallCheck, 3_000)
     }
 
-    /** TV con poco procesador: si el video deja de avanzar 2 s, se quita la animación. */
+    /** TV con poco procesador: si el video deja de avanzar 3 s, se quita la animación. */
     private var lastPos = -1L
     private var stalledMs = 0L
     private val stallCheck: Runnable = object : Runnable {
@@ -65,7 +65,7 @@ class IntroView(context: Context, private val isExit: Boolean = false, private v
             val pos = player.currentPosition
             if (player.playbackState != Player.STATE_ENDED && pos == lastPos) stalledMs += 500 else stalledMs = 0
             lastPos = pos
-            if (stalledMs >= 2_000) { fadeOut(500); return }
+            if (stalledMs >= 3_000) { fadeOut(500); return }
             postDelayed(this, 500)
         }
     }
