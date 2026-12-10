@@ -51,16 +51,40 @@ class IntroView(context: Context, private val isExit: Boolean = false, private v
         })
         player.prepare()
         player.playWhenReady = true
-        // Seguridad: si el video no arranca, no dejar la pantalla tapada
-        postDelayed({ fadeOut(600) }, 25_000)
+        // Seguridad: el video dura ~10 s; si a los 14 s no terminó, no dejar la pantalla tapada
+        postDelayed({ fadeOut(600) }, 14_000)
+        postDelayed(stallCheck, 3_000)
     }
 
-    /** 4K si la pantalla es 4K y el decodificador lo soporta; si no, 1080p. */
+    /** TV con poco procesador: si el video deja de avanzar 2 s, se quita la animación. */
+    private var lastPos = -1L
+    private var stalledMs = 0L
+    private val stallCheck: Runnable = object : Runnable {
+        override fun run() {
+            if (finished || fading) return
+            val pos = player.currentPosition
+            if (player.playbackState != Player.STATE_ENDED && pos == lastPos) stalledMs += 500 else stalledMs = 0
+            lastPos = pos
+            if (stalledMs >= 2_000) { fadeOut(500); return }
+            postDelayed(this, 500)
+        }
+    }
+
+    /** 4K si la pantalla es 4K y el decodificador lo soporta; 720p en TV de 720p; si no, 1080p. */
     private fun pickVideo(): Int {
         val k = screenIs4k() && decoderSupports4k()
-        return if (isExit) (if (k) R.raw.salida_4k else R.raw.salida_1080)
-        else (if (k) R.raw.intro_4k else R.raw.intro_1080)
+        val low = screenMax() in 1..1900   // TV de 720p: video liviano
+        return if (isExit) (if (k) R.raw.salida_4k else if (low) R.raw.salida_720 else R.raw.salida_1080)
+        else (if (k) R.raw.intro_4k else if (low) R.raw.intro_720 else R.raw.intro_1080)
     }
+
+    private fun screenMax(): Int = try {
+        if (Build.VERSION.SDK_INT >= 23) {
+            @Suppress("DEPRECATION")
+            val d = (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay
+            (d.supportedModes + d.mode).maxOf { maxOf(it.physicalWidth, it.physicalHeight) }
+        } else 0
+    } catch (e: Exception) { 0 }
 
     private fun screenIs4k(): Boolean = try {
         if (Build.VERSION.SDK_INT >= 23) {
