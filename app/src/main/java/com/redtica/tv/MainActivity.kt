@@ -568,10 +568,11 @@ class MainActivity : AppCompatActivity() {
         applyFormat(ch)
         ui.removeCallbacks(multicastTimeout)
         ui.removeCallbacks(mcastWatch)
-        // Primero multicast (cable o WiFi: no aumenta el consumo). Si en esta red el multicast
-        // pierde paquetes o se congela, el vigilante lo marca inestable y se usa HLS con colchón de 12 s.
+        // Por cable: multicast (no aumenta el consumo). Por WiFi: HLS con colchón de 12 s, porque varios
+        // TV y aparatos no reciben bien el multicast por WiFi (v3.9-3.14 se pegaban). Si el multicast
+        // por cable pierde paquetes o se congela, el vigilante lo marca inestable y se usa HLS.
         mcastReady = false
-        val mcast = if (BuildConfig.USA_MULTICAST && !multicastFailed && !forceHttp && !multicastInestable() && ch.id !in mcastBad) ch.mcast else null
+        val mcast = if (BuildConfig.USA_MULTICAST && !multicastFailed && !forceHttp && !multicastInestable() && ch.id !in mcastBad && !onWifi()) ch.mcast else null
         usingMulticast = mcast != null
         val hls = if (mcast == null && !hlsFailed && ch.id != null && ch.url.contains("/play/"))
             ch.url.substringBefore("/play/") + "/play/" + ch.id + "/index.m3u8" else null
