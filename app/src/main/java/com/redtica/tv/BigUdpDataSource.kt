@@ -74,7 +74,10 @@ class BigUdpDataSource : BaseDataSource(/* isNetwork = */ true) {
                 reuseAddress = true
                 // Pedir el búfer grande antes de enlazar el socket
                 receiveBufferSize = RECEIVE_BUFFER
-                bind(InetSocketAddress(port))
+                // Enlazar a la dirección del grupo (no a 0.0.0.0): así el socket SOLO recibe este canal.
+                // Con 0.0.0.0 Android entrega también los paquetes de cualquier otro grupo en el mismo
+                // puerto (canal anterior, o multicast que el WiFi/ONU inunda) y se mezclan imágenes.
+                bind(if (address.isMulticastAddress) InetSocketAddress(address, port) else InetSocketAddress(port))
                 soTimeout = TIMEOUT_MS
             }
             if (address.isMulticastAddress) {

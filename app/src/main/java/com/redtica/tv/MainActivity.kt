@@ -65,6 +65,10 @@ class MainActivity : AppCompatActivity() {
     private var multicastFailed = false
     /** El multicast ya funcionó en esta red: un corte no manda a HTTP, se reintenta multicast. */
     private var multicastWorked = false
+    /** El canal actual ya arrancó por multicast (se reinicia en cada cambio de canal). */
+    private var mcastReady = false
+    /** Canales cuyo multicast no arrancó en esta sesión: van por HLS/HTTP. */
+    private val mcastBad = mutableSetOf<String>()
 
     // ---------- Diagnóstico (tecla INFO o azul) ----------
     private var diag: TextView? = null
@@ -306,7 +310,15 @@ class MainActivity : AppCompatActivity() {
         else @Suppress("DEPRECATION") (cm.activeNetworkInfo?.type == ConnectivityManager.TYPE_WIFI)
     } catch (_: Throwable) { false }
 
-    private val multicastTimeout = Runnable { if (usingMulticast && !multicastWorked) fallbackToHttp() }
+    private val multicastTimeout = Runnable { if (usingMulticast && !mcastReady) mcastFailChannel() }
+
+    /** El multicast de ESTE canal no arrancó: solo este canal pasa a HLS/HTTP (los demás siguen en multicast). */
+    private fun mcastFailChannel() {
+        if (!multicastWorked) { fallbackToHttp(); return }   // nunca funcionó en esta red: todo por HTTP
+        channels.getOrNull(current)?.id?.let { mcastBad.add(it) }
+        usingMulticast = false
+        play(current)
+    }
     private val retryConnect = Runnable { connect() }
 
     /** Número que el cliente va marcando con el control (ej. 4 y 2 = canal 42). */
@@ -510,8 +522,8 @@ class MainActivity : AppCompatActivity() {
             })
             p.addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
-                    if (usingMulticast && !multicastWorked) {
-                        fallbackToHttp(); return
+                    if (usingMulticast && !mcastReady) {
+                        mcastFailChannel(); return
                     }
                     if (usingHls && !hlsWorked) {
                         hlsFailed = true; play(current); return
@@ -532,7 +544,7 @@ class MainActivity : AppCompatActivity() {
                             ensureDiag()
                             status.visibility = View.GONE
                             ui.removeCallbacks(multicastTimeout)
-                            if (usingMulticast) { multicastWorked = true; startMcastWatch() }
+                            if (usingMulticast) { multicastWorked = true; mcastReady = true; startMcastWatch() }
                             if (usingHls) hlsWorked = true
                         }
                         Player.STATE_ENDED -> {
@@ -558,7 +570,8 @@ class MainActivity : AppCompatActivity() {
         ui.removeCallbacks(mcastWatch)
         // Primero multicast (cable o WiFi: no aumenta el consumo). Si en esta red el multicast
         // pierde paquetes o se congela, el vigilante lo marca inestable y se usa HLS con colchón de 12 s.
-        val mcast = if (BuildConfig.USA_MULTICAST && !multicastFailed && !forceHttp && !multicastInestable()) ch.mcast else null
+        mcastReady = false
+        val mcast = if (BuildConfig.USA_MULTICAST && !multicastFailed && !forceHttp && !multicastInestable() && ch.id !in mcastBad) ch.mcast else null
         usingMulticast = mcast != null
         val hls = if (mcast == null && !hlsFailed && ch.id != null && ch.url.contains("/play/"))
             ch.url.substringBefore("/play/") + "/play/" + ch.id + "/index.m3u8" else null
@@ -651,6 +664,7 @@ class MainActivity : AppCompatActivity() {
         forceHttp = !forceHttp
         android.widget.Toast.makeText(this, "Fuente: " + (if (forceHttp) "HTTP" else "Multicast"), android.widget.Toast.LENGTH_SHORT).show()
         multicastFailed = false
+        mcastBad.clear()
         prefs.edit().remove("mcast_malo_wifi").remove("mcast_malo_cable").apply()
         mcastDegradado = false
         play(current)
