@@ -11,8 +11,8 @@ android {
         applicationId = "com.redtica.tv"
         minSdk = 21
         targetSdk = 35
-        versionCode = 45
-        versionName = "3.15"
+        versionCode = 46
+        versionName = "3.16"
         // Panel de diagnóstico siempre encendido solo en la versión "diagnostico"
         buildConfigField("boolean", "DIAG_AUTO", "false")
         // Video de demostración cuando no hay conexión con el servidor (solo versión Play Store)

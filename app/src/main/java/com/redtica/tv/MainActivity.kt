@@ -241,6 +241,26 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Imagen congelada con el audio andando (decodificador del TV trabado al cambiar de canal):
+     *  si pasan 4 s sin cuadros nuevos mientras el reproductor sigue reproduciendo, se reinicia el canal. */
+    private var lastGuardRestart = 0L
+    private val videoGuard = object : Runnable {
+        override fun run() {
+            val p = player
+            if (p != null && p.isPlaying && p.videoFormat != null && lastFrameNs > 0) {
+                val stuckMs = (System.nanoTime() - lastFrameNs) / 1_000_000
+                val now = System.currentTimeMillis()
+                if (stuckMs > 4000 && now - lastGuardRestart > 15_000) {
+                    lastGuardRestart = now
+                    p.stop()
+                    p.clearMediaItems()
+                    play(current)
+                }
+            }
+            ui.postDelayed(this, 1000)
+        }
+    }
+
     private fun resetFrameRateProbe() {
         fpsSamples = 0; fpsFirstUs = -1L; fpsLastUs = -1L; fpsDone = false
         lastFrameNs = 0L; freezes = 0; longestFreezeMs = 0L
@@ -503,6 +523,7 @@ class MainActivity : AppCompatActivity() {
             if (intro != null) p.volume = 0f   // el canal carga en silencio detrás de la animación
             p.setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS)
             p.setVideoFrameMetadataListener(frameRateProbe)
+            ui.removeCallbacks(videoGuard); ui.postDelayed(videoGuard, 1000)
             playerView.player = p
             // Audio en español siempre que el canal lo traiga (si no, el que tenga)
             p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
